@@ -1,0 +1,58 @@
+from pathlib import Path
+from PIL import Image
+
+
+def resize_image(input_path, width, height):
+    path = Path(input_path)
+
+    if not path.is_file():
+        print("Image file not found.")
+        return
+
+    try:
+        with Image.open(path) as image:
+            resized = image.copy()
+            resized.thumbnail(
+                (width, height),
+                Image.Resampling.LANCZOS
+            )
+
+            output = path.with_name(
+                f"{path.stem}_resized{path.suffix}"
+            )
+
+            if output.exists():
+                print("Output file already exists.")
+                return
+
+            resized.save(output)
+
+            print("Image resized successfully!")
+            print("New size:", resized.size)
+            print("Saved as:", output)
+
+    except (OSError, ValueError) as error:
+        print("Error:", error)
+
+
+def main():
+    print("=== Python Image Resizer ===")
+
+    path = input("Enter image path: ").strip().strip('"')
+
+    try:
+        width = int(input("Enter maximum width: "))
+        height = int(input("Enter maximum height: "))
+
+        if width <= 0 or height <= 0:
+            print("Dimensions must be positive.")
+            return
+
+        resize_image(path, width, height)
+
+    except ValueError:
+        print("Enter valid whole numbers.")
+
+
+if __name__ == "__main__":
+    main()
